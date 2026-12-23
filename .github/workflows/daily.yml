@@ -2,7 +2,7 @@ name: Daily healthcare jobs
 
 on:
   schedule:
-    - cron: "23 18 * * *"
+    - cron: "7 13 * * *"
   workflow_dispatch:        
 
 permissions:
