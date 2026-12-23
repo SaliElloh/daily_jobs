@@ -22,7 +22,7 @@ jobs:
           python-version: "3.13"
       - run: pip install nbconvert ipykernel pandas pyarrow huggingface_hub nltk matplotlib seaborn
       - name: Run the notebook
-        run: jupyter nbconvert --to notebook --execute healthcare_ai.ipynb --output finished_notebook.ipynb --ExecutePreprocessor.timeout=-1
+        run: jupyter nbconvert --to notebook --execute healthcare_ai_jobs.ipynb --output finished_notebook.ipynb --ExecutePreprocessor.timeout=-1
       - name: Keep the full files for a week
         uses: actions/upload-artifact@v7
         with:
