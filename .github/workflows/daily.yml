@@ -1,0 +1,41 @@
+name: Daily healthcare jobs
+
+on:
+  schedule:
+    - cron: "23 18 * * *"
+  workflow_dispatch:        
+
+permissions:
+  contents: write           
+
+concurrency:
+  group: daily-jobs
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install nbconvert ipykernel pandas pyarrow huggingface_hub nltk matplotlib seaborn
+      - name: Run the notebook
+        run: jupyter nbconvert --to notebook --execute healthcare_ai.ipynb --output finished_notebook.ipynb --ExecutePreprocessor.timeout=-1
+      - name: Keep the full files for a week
+        uses: actions/upload-artifact@v7
+        with:
+          name: healthcare-jobs
+          retention-days: 7
+          path: |
+            healthcare_jobs_master.csv
+            finished_notebook.ipynb
+      - name: Save the shortlist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/jobs_to_apply.csv
+          git diff --cached --quiet || git commit -m "Update jobs"
+          git pull --rebase --autostash
+          git push
